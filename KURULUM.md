@@ -14,7 +14,8 @@ veritabanını bu derlemeye taşımayı anlatır. Kaynaktan derlemek için READM
 > Bu derleme üretimde **A yoluyla** devreye alındı: yamalı PostgreSQL 14'ten `pg_upgrade`
 > kopyalama kipiyle, eski küme bozulmadan, yaklaşık 17 dakikalık kesintiyle. O geçişte indeks
 > yeniden kurulumu (A5.8) **yapılmamıştı** ve `pg_amcheck` sonradan çok sayıda sıralama hatası
-> buldu. A5.8'i atlamayın.
+> buldu. Aynı gün `reindexdb --concurrently` ile, uygulama durdurulmadan düzeltildi; tekrar
+> çalıştırılan `pg_amcheck` temiz çıktı. A5.8'i atlamayın.
 
 ---
 
