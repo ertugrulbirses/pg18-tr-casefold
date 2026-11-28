@@ -143,13 +143,15 @@ Ayrıntı ve tasarım gerekçesi: [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
 [Releases](../../releases) sayfasında derlenmiş paket var: `pg18.7-tr-casefold-win64.zip`.
 Standart PostgreSQL kurulum klasörü gibi kullanılır (`bin`, `lib`, `share`, `include`).
+Sunucuda **Visual C++ 2015–2022 Yeniden Dağıtılabilir Paketi (x64)** kurulu olmalı.
 
-```powershell
-# 1) Paketi C:\pg18 altına açın, sonra:
-C:\pg18\bin\initdb.exe -D D:\pgdata -E UTF8 --locale=tr-TR -U postgres -W
-C:\pg18\bin\pg_ctl.exe register -N pg18 -D D:\pgdata
-# 2) Eski veritabanını pg_dump / pg_restore ile taşıyın (pg_upgrade DEĞİL, aşağıya bakın)
-```
+**Adım adım kurulum ve taşıma: [KURULUM.md](KURULUM.md)**
+
+| Elinizdeki | Yol |
+|---|---|
+| Yamalı PostgreSQL 14 (`IASDB_3.0.0`) | `pg_upgrade` (dakikalar, eski küme bozulmaz) |
+| Standart PostgreSQL | `pg_dump` / `pg_restore` (önce çift kayıt kontrolü) |
+| Yeni kurulum | `initdb` + `pg_ctl register` |
 
 ## Kaynaktan derleme
 
@@ -184,8 +186,10 @@ psql -X -d <veritabanı> -f test\dogrulama.sql
 
 ## Taşıma notları
 
-- **`pg_upgrade` kullanmayın.** İndeksler eski sıralamayla kurulmuştur. `pg_dump` → `pg_restore`
-  ile taşıyın; indeksler yeni katlamayla yeniden kurulur.
+- **Yamalı PostgreSQL 14'ten (`IASDB_3.0.0`):** `pg_upgrade` kullanılabilir; katlama kuralı
+  aynıdır. Geçişten sonra `pg_amcheck` ile indeksleri denetleyin. Ayrıntı: KURULUM.md → A.
+- **Standart PostgreSQL'den: `pg_upgrade` kullanmayın.** İndeksler harf duyarlı sıralamayla
+  kurulmuştur. `pg_dump` → `pg_restore` ile taşıyın; indeksler yeni katlamayla yeniden kurulur.
 - Kaynak veritabanında yalnız harf büyüklüğüyle ayrışan, tekil olması gereken değerler varsa
   (`KESIM1` / `KESİM1`) `pg_restore` tekillik hatası verir. Önce bunları temizleyin.
 - Katlama her karşılaştırmada bellek ayırır. Metin ağırlıklı sıralama ve birleştirmeler
