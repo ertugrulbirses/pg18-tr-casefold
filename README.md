@@ -149,7 +149,7 @@ Sunucuda **Visual C++ 2015–2022 Yeniden Dağıtılabilir Paketi (x64)** kurulu
 
 | Elinizdeki | Yol |
 |---|---|
-| Yamalı PostgreSQL 14 (`IASDB_3.0.0`) | `pg_upgrade` (dakikalar, eski küme bozulmaz) |
+| Yamalı PostgreSQL 14 (`IASDB_3.0.0`) | `pg_upgrade` + **`reindexdb` zorunlu** (eski küme bozulmaz) |
 | Standart PostgreSQL | `pg_dump` / `pg_restore` (önce çift kayıt kontrolü) |
 | Yeni kurulum | `initdb` + `pg_ctl register` |
 
@@ -187,7 +187,8 @@ psql -X -d <veritabanı> -f test\dogrulama.sql
 ## Taşıma notları
 
 - **Yamalı PostgreSQL 14'ten (`IASDB_3.0.0`):** `pg_upgrade` kullanılabilir; katlama kuralı
-  aynıdır. Geçişten sonra `pg_amcheck` ile indeksleri denetleyin. Ayrıntı: KURULUM.md → A.
+  aynıdır, ama indeks sıralaması farklıdır: geçişten hemen sonra **`reindexdb` zorunlu**,
+  ardından `pg_amcheck`. Ayrıntı: KURULUM.md → A5.8.
 - **Standart PostgreSQL'den: `pg_upgrade` kullanmayın.** İndeksler harf duyarlı sıralamayla
   kurulmuştur. `pg_dump` → `pg_restore` ile taşıyın; indeksler yeni katlamayla yeniden kurulur.
 - Kaynak veritabanında yalnız harf büyüklüğüyle ayrışan, tekil olması gereken değerler varsa

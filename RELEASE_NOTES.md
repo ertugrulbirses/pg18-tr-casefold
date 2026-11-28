@@ -65,7 +65,8 @@ bir üretim ERP veritabanında çalışıyor.
 ### Bilinen sınırlar
 
 - `pg_upgrade` yalnız yamalı PostgreSQL 14'ten (`IASDB_3.0.0`) geçişte kullanılır; üretim
-  geçişi bu yolla yapıldı. Standart PostgreSQL'den `pg_dump` / `pg_restore` kullanın.
+  geçişi bu yolla yapıldı. **Geçişten sonra `reindexdb` zorunludur**: eski derlemenin metin
+  indeksleri yeni sıralamayla uyuşmaz. Standart PostgreSQL'den `pg_dump` / `pg_restore` kullanın.
   Adımlar: [KURULUM.md](KURULUM.md).
 - Paket Visual C++ 2015–2022 x64 çalışma zamanı ister (`VCRUNTIME140.dll`, pakette yok).
 - Her metin karşılaştırması katlanmış bir kopya ayırır, bu da metin ağırlıklı sıralamada

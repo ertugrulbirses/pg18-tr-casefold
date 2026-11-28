@@ -12,7 +12,9 @@ veritabanını bu derlemeye taşımayı anlatır. Kaynaktan derlemek için READM
 | Hiçbir şey, yeni kurulum | **C — Sıfırdan** | — |
 
 > Bu derleme üretimde **A yoluyla** devreye alındı: yamalı PostgreSQL 14'ten `pg_upgrade`
-> kopyalama kipiyle, eski küme bozulmadan, yaklaşık 17 dakikalık kesintiyle.
+> kopyalama kipiyle, eski küme bozulmadan, yaklaşık 17 dakikalık kesintiyle. O geçişte indeks
+> yeniden kurulumu (A5.8) **yapılmamıştı** ve `pg_amcheck` sonradan çok sayıda sıralama hatası
+> buldu. A5.8'i atlamayın.
 
 ---
 
@@ -38,8 +40,11 @@ veritabanını bu derlemeye taşımayı anlatır. Kaynaktan derlemek için READM
 
 ## A. Yamalı PostgreSQL 14'ten geçiş (`pg_upgrade`)
 
-Eski kümeyle yeni derleme aynı katlama kuralını kullanır. Bu yüzden veri dosyaları kopyalanıp
-indeksler yeniden kurulmadan kullanılabilir. Örnek yollar:
+Eşitlik (`=`) iki derlemede aynıdır, ama **indeks sıralaması aynı değildir**: eski derleme
+harf büyüklüğünü ve `-` gibi noktalama işaretlerini sıralamada farklı ele alır. `pg_upgrade`
+veri dosyalarını hızlıca taşır, fakat **metin kolonlu bütün indeksler geçişten hemen sonra
+yeniden kurulmalıdır** (A5.8). Bu adım atlanırsa indeksli aramalar var olan kaydı bulamayabilir
+ve tekillik denetimi çalışmayabilir. Örnek yollar:
 
 | | Eski (14) | Yeni (18.7) |
 |---|---|---|
@@ -131,17 +136,21 @@ Son satır `*Clusters are compatible*` olmalı. Değilse geçiş gecesine kalmad
    ```powershell
    C:\pg18\bin\vacuumdb.exe -U <kurucu> --all --analyze-in-stages
    ```
-8. **İndeksleri denetleyin.** Katlama kuralı aynı olsa da eski derlemenin sıralaması bazı nadir
-   karakterlerde (`ß`/`ss`, `æ`/`ae`) farklıdır. İndekslerin yeni sıralamayla tutarlı olduğunu
-   doğrulayın:
+8. **İndeksleri yeniden kurun — ZORUNLU.** Eski derlemenin kurduğu metin indeksleri yeni
+   sıralamayla uyuşmaz (üretimde `pg_amcheck` yüzlerce indekste *"item order invariant
+   violated"* buldu). Her veritabanı için, tercihen uygulama durmuşken:
+   ```powershell
+   C:\pg18\bin\reindexdb.exe --host=127.0.0.1 --username=<kurucu> --dbname=<veritabanı> --jobs=4
+   ```
+   Uygulamayı durduramıyorsanız `--concurrently` ekleyin (daha yavaş, okuma/yazmayı
+   kilitlemez). Ardından denetleyin; çıktı **boş** olmalı:
    ```powershell
    C:\pg18\bin\pg_amcheck.exe --host=127.0.0.1 --username=<kurucu> --all --install-missing --jobs=4
    ```
    Seçenekleri `=` ile yazın. Windows derlemesinde boşlukla ayrılmış bir değer veritabanı adı
    sanılabiliyor; bu durumda *"cannot specify a database name with --all"* hatası alınır.
-   Çıktı boşsa sorun yok. Hata veren indeksi `REINDEX INDEX CONCURRENTLY <ad>` ile yeniden
-   kurun. Denetim veriyi değiştirmez (yalnız `amcheck` eklentisini kurar); büyük veritabanında
-   zaman alır.
+   Yeniden kurulumda tekillik hatası çıkarsa, yalnız harf büyüklüğüyle ayrışan çift kayıt
+   vardır; B1'deki sorguyla bulun.
 9. `test\dogrulama.sql`'i çalıştırın (aşağıda), uygulamayı başlatıp giriş yapın ve kritik
    ekranları deneyin.
 10. `pg_upgrade`'in ürettiği `delete_old_cluster.bat`'ı **çalıştırmayın**. Geri dönüş süresi
