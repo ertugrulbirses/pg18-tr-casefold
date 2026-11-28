@@ -4,6 +4,8 @@
 
 İlk yayın. PostgreSQL **18.7** + `0001-tr-casefold.patch`.
 
+PostgreSQL 14'e göre 18.7 ile gelen kazanımlar (artırımlı yedek, asenkron G/Ç, skip scan, zstd yedek, izleme, SQL yenilikleri): README → "14'ten 18.7'ye geçince ne kazanılır?"
+
 ### Bu sürümde ne var?
 
 **Harf duyarsız metin (text / varchar)**
