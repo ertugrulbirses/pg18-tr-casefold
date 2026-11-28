@@ -135,8 +135,10 @@ Son satır `*Clusters are compatible*` olmalı. Değilse geçiş gecesine kalmad
    karakterlerde (`ß`/`ss`, `æ`/`ae`) farklıdır. İndekslerin yeni sıralamayla tutarlı olduğunu
    doğrulayın:
    ```powershell
-   C:\pg18\bin\pg_amcheck.exe -U <kurucu> --all --install-missing --jobs 4
+   C:\pg18\bin\pg_amcheck.exe --host=127.0.0.1 --username=<kurucu> --all --install-missing --jobs=4
    ```
+   Seçenekleri `=` ile yazın. Windows derlemesinde boşlukla ayrılmış bir değer veritabanı adı
+   sanılabiliyor; bu durumda *"cannot specify a database name with --all"* hatası alınır.
    Çıktı boşsa sorun yok. Hata veren indeksi `REINDEX INDEX CONCURRENTLY <ad>` ile yeniden
    kurun. Denetim veriyi değiştirmez (yalnız `amcheck` eklentisini kurar); büyük veritabanında
    zaman alır.
